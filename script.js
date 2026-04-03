@@ -45,10 +45,13 @@ class Fire {
   #lastTime = 0;
   #boundLoop;
 
-  constructor(width = 40, height = 40) {
-    this.width = width;
-    this.height = height;
-    this.numberOfPixels = width * height;
+  constructor() {
+    this.canvas = document.querySelector("#fireCanvas");
+
+    this.width = Number(this.canvas.dataset.width ?? 40);
+    this.height = Number(this.canvas.dataset.height ?? 40);
+
+    this.numberOfPixels = this.width * this.height;
     this.palette = Fire.colorPalette.flatMap(({ r, g, b }) => [r, g, b, 255]);
 
     this.#buildCanvas();
@@ -167,4 +170,4 @@ class Fire {
   }
 }
 
-new Fire(60, 40).start();
+new Fire().start();
