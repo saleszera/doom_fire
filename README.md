@@ -1,6 +1,6 @@
 # Doom Fire
 
-<video src="assets/preview.mov" autoplay loop muted playsinline></video>
+![Doom Fire preview](assets/preview.gif)
 
 A JavaScript implementation of the fire effect from the DOOM (1993) title screen, originally reverse-engineered and documented by [Fabien Sanglard](https://fabiensanglard.net/doom_fire_psx/).
 
