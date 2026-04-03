@@ -40,12 +40,14 @@ class Fire {
     { r: 255, g: 255, b: 255 },
   ];
   static debug = false;
+  static pixelSize = 4;
 
   constructor(width = 40, height = 40) {
     this.width = width;
     this.height = height;
+    this.colors = Fire.colorPalette.map(({ r, g, b }) => `rgb(${r},${g},${b})`);
 
-    this.element = document.querySelector("#fireCanvas");
+    this.#buildCanvas();
   }
 
   start() {
@@ -54,7 +56,17 @@ class Fire {
 
     this.lastTime = 0;
     this.boundLoop = this.#loop.bind(this);
+
     requestAnimationFrame(this.boundLoop);
+  }
+
+  // Private methods
+
+  #buildCanvas() {
+    this.canvas = document.querySelector("#fireCanvas");
+    this.canvas.width = this.width * Fire.pixelSize;
+    this.canvas.height = this.height * Fire.pixelSize;
+    this.ctx = this.canvas.getContext("2d");
   }
 
   #loop(timestamp) {
@@ -64,7 +76,7 @@ class Fire {
       this.#calculatePropagation();
     }
 
-    requestAnimationFrame(this.boundLoop.bind(this));
+    requestAnimationFrame(this.boundLoop);
   }
 
   #createDataStructure() {
@@ -123,41 +135,20 @@ class Fire {
   }
 
   #render() {
-    let html = "<table cellpadding=0 cellspacing=0>";
-
     for (let row = 0; row < this.height; row++) {
-      html += "<tr>";
-
       for (let column = 0; column < this.width; column++) {
-        html = this.#createColumn(html, row, column);
+        const pixelIndex = column + this.width * row;
+        const intensity = Fire.pixelArray[pixelIndex];
+
+        this.ctx.fillStyle = this.colors[intensity];
+        this.ctx.fillRect(
+          column * Fire.pixelSize,
+          row * Fire.pixelSize,
+          Fire.pixelSize,
+          Fire.pixelSize,
+        );
       }
-
-      html += "</tr>";
     }
-
-    html += "</table>";
-
-    this.element.innerHTML = html;
-  }
-
-  #createColumn(html, row, column) {
-    const pixelIndex = column + this.width * row;
-    const intensity = Fire.pixelArray[pixelIndex];
-
-    if (Fire.debug) {
-      html += "<td>";
-      html += `<div class="pixelIndex">${pixelIndex}</div>`;
-      html += intensity;
-      html += "</td>";
-    } else {
-      const color = Fire.colorPalette[intensity];
-      const colorString = `${color.r},${color.g},${color.b}`;
-
-      html += `<td class="pixel" style="background-color: rgb(${colorString})">`;
-      html += "</td>";
-    }
-
-    return html;
   }
 }
 
