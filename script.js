@@ -42,6 +42,9 @@ class Fire {
   static debug = false;
   static pixelSize = 4;
 
+  #lastTime = 0;
+  #boundLoop;
+
   constructor(width = 40, height = 40) {
     this.width = width;
     this.height = height;
@@ -55,10 +58,10 @@ class Fire {
     this.#createDataStructure();
     this.#applyIntensity();
 
-    this.lastTime = 0;
-    this.boundLoop = this.#loop.bind(this);
+    this.#lastTime = 0;
+    this.#boundLoop = this.#loop.bind(this);
 
-    requestAnimationFrame(this.boundLoop);
+    requestAnimationFrame(this.#boundLoop);
   }
 
   // Private methods
@@ -71,13 +74,13 @@ class Fire {
   }
 
   #loop(timestamp) {
-    if (timestamp - this.lastTime >= 50) {
-      this.lastTime = timestamp;
+    if (timestamp - this.#lastTime >= 50) {
+      this.#lastTime = timestamp;
 
       this.#calculatePropagation();
     }
 
-    requestAnimationFrame(this.boundLoop);
+    requestAnimationFrame(this.#boundLoop);
   }
 
   #createDataStructure() {
