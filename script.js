@@ -115,17 +115,25 @@ class Fire {
         ? belowPixelFireIntensity - decreaseIntensity
         : 0;
 
-    const direction = ["+", "-", ""][Math.floor(Math.random() * 3)];
-    const offset =
-      direction === "+"
-        ? decreaseIntensity
-        : direction === "-"
-          ? -decreaseIntensity
-          : 0;
+    const offset = this.#setOffset(currentPixelIndex, decreaseIntensity);
 
     const indexToUpdate = currentPixelIndex + offset;
 
     Fire.pixelArray[indexToUpdate] = newFireIntensity;
+  }
+
+  #setOffset(currentPixelIndex, decreaseIntensity) {
+    const directions = {
+        "+": currentPixelIndex + decreaseIntensity,
+        "-": currentPixelIndex - decreaseIntensity,
+        0: currentPixelIndex,
+      },
+      direction =
+        Object.keys(directions)[
+          Math.floor(Math.random() * Object.keys(directions).length)
+        ];
+
+    return directions[direction];
   }
 
   #applyIntensity() {
