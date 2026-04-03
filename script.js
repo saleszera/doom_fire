@@ -45,6 +45,7 @@ class Fire {
   constructor(width = 40, height = 40) {
     this.width = width;
     this.height = height;
+    this.numberOfPixels = width * height;
     this.colors = Fire.colorPalette.map(({ r, g, b }) => `rgb(${r},${g},${b})`);
 
     this.#buildCanvas();
@@ -80,9 +81,7 @@ class Fire {
   }
 
   #createDataStructure() {
-    const numberOfPixels = this.width * this.height;
-
-    for (let pixel = 0; pixel < numberOfPixels; pixel++) {
+    for (let pixel = 0; pixel < this.numberOfPixels; pixel++) {
       Fire.pixelArray[pixel] = 0;
     }
   }
@@ -102,7 +101,7 @@ class Fire {
   #updateIntensityPerPixel(currentPixelIndex) {
     const belowPixelIndex = currentPixelIndex + this.width;
 
-    if (belowPixelIndex >= this.width * this.height) {
+    if (belowPixelIndex >= this.numberOfPixels) {
       return;
     }
 
