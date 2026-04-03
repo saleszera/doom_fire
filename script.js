@@ -49,7 +49,7 @@ class Fire {
     this.width = width;
     this.height = height;
     this.numberOfPixels = width * height;
-    this.colors = Fire.colorPalette.map(({ r, g, b }) => `rgb(${r},${g},${b})`);
+    this.palette = Fire.colorPalette.flatMap(({ r, g, b }) => [r, g, b, 255]);
 
     this.#buildCanvas();
   }
@@ -71,6 +71,10 @@ class Fire {
     this.canvas.width = this.width * Fire.pixelSize;
     this.canvas.height = this.height * Fire.pixelSize;
     this.ctx = this.canvas.getContext("2d");
+    this.imageData = this.ctx.createImageData(
+      this.canvas.width,
+      this.canvas.height,
+    );
   }
 
   #loop(timestamp) {
@@ -115,25 +119,16 @@ class Fire {
         ? belowPixelFireIntensity - decreaseIntensity
         : 0;
 
-    const offset = this.#setOffset(currentPixelIndex, decreaseIntensity);
+    const offset = this.#setOffset(decreaseIntensity);
 
     const indexToUpdate = currentPixelIndex + offset;
 
     Fire.pixelArray[indexToUpdate] = newFireIntensity;
   }
 
-  #setOffset(currentPixelIndex, decreaseIntensity) {
-    const directions = {
-        "+": currentPixelIndex + decreaseIntensity,
-        "-": currentPixelIndex - decreaseIntensity,
-        0: currentPixelIndex,
-      },
-      direction =
-        Object.keys(directions)[
-          Math.floor(Math.random() * Object.keys(directions).length)
-        ];
-
-    return directions[direction];
+  #setOffset(decreaseIntensity) {
+    const offsets = [decreaseIntensity, -decreaseIntensity, 0];
+    return offsets[Math.floor(Math.random() * offsets.length)];
   }
 
   #applyIntensity() {
@@ -145,20 +140,30 @@ class Fire {
   }
 
   #render() {
+    const data = this.imageData.data;
+
     for (let row = 0; row < this.height; row++) {
       for (let column = 0; column < this.width; column++) {
-        const pixelIndex = column + this.width * row;
-        const intensity = Fire.pixelArray[pixelIndex];
+        const intensity = Fire.pixelArray[column + this.width * row];
+        const paletteOffset = intensity * 4;
 
-        this.ctx.fillStyle = this.colors[intensity];
-        this.ctx.fillRect(
-          column * Fire.pixelSize,
-          row * Fire.pixelSize,
-          Fire.pixelSize,
-          Fire.pixelSize,
-        );
+        for (let py = 0; py < Fire.pixelSize; py++) {
+          for (let px = 0; px < Fire.pixelSize; px++) {
+            const i =
+              ((row * Fire.pixelSize + py) * this.canvas.width +
+                (column * Fire.pixelSize + px)) *
+              4;
+
+            data[i] = this.palette[paletteOffset];
+            data[i + 1] = this.palette[paletteOffset + 1];
+            data[i + 2] = this.palette[paletteOffset + 2];
+            data[i + 3] = 255;
+          }
+        }
       }
     }
+
+    this.ctx.putImageData(this.imageData, 0, 0);
   }
 }
 
