@@ -1,16 +1,17 @@
-# Doom Fire
+# Doom Fire 🔥 
 
 ![Doom Fire preview](assets/preview.gif)
 
-A JavaScript implementation of the fire effect from the DOOM (1993) title screen, originally reverse-engineered and documented by [Fabien Sanglard](https://fabiensanglard.net/doom_fire_psx/).
+> [!NOTE]
+> A JavaScript implementation of the fire effect from the DOOM (1993) title screen, originally reverse-engineered and documented by [Fabien Sanglard](https://fabiensanglard.net/doom_fire_psx/).
 
-## How it works
+## How it works ⚙️
 
 The fire is simulated on a flat pixel grid. Every cell holds an **intensity value** from `0` (cold, near-black) to `36` (white-hot). On each tick, every pixel reads the intensity of the pixel directly below it, reduces it by a small random amount, and writes the result to a slightly shifted horizontal position. Over many iterations, this single rule produces the upward-spreading, flickering flame shape.
 
 The bottom row is permanently set to maximum intensity (`36`) — it acts as the heat source. Everything above it is shaped by propagation alone.
 
-## Rendering
+## Rendering 🖼️
 
 ### Why Canvas instead of HTML table
 
@@ -32,7 +33,7 @@ fillRect approach  →  2,400 fillStyle parses  +  2,400 draw calls  per frame
 ImageData approach →  2,400 byte writes       +  1 putImageData    per frame
 ```
 
-## Animation loop
+## Animation loop 🖌️
 
 ### Why `requestAnimationFrame` instead of `setInterval`
 
@@ -56,7 +57,7 @@ Since the fire runs at ~20 fps (one update every 50 ms) but displays typically r
 }
 ```
 
-## Canvas dimensions
+## Canvas dimensions 📏
 
 The canvas size is determined by three values:
 
@@ -87,6 +88,6 @@ To change the size of each cell, update the static property in `script.js`:
 static pixelSize = 4;
 ```
 
-## Running
+## Running 🚀
 
 Open `index.html` directly in a browser. No build step or server required.
