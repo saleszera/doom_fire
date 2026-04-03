@@ -90,9 +90,14 @@ class Fire {
         : 0;
 
     const direction = ["+", "-", ""][Math.floor(Math.random() * 3)];
-    const indexToUpdate = direction
-      ? eval(`${currentPixelIndex} ${direction} ${decreaseIntensity}`)
-      : currentPixelIndex;
+    const offset =
+      direction === "+"
+        ? decreaseIntensity
+        : direction === "-"
+          ? -decreaseIntensity
+          : 0;
+
+    const indexToUpdate = currentPixelIndex + offset;
 
     Fire.pixelArray[indexToUpdate] = newFireIntensity;
   }
