@@ -52,7 +52,19 @@ class Fire {
     this.#createDataStructure();
     this.#applyIntensity();
 
-    setInterval(this.#calculatePropagation.bind(this), 50);
+    this.lastTime = 0;
+    this.boundLoop = this.#loop.bind(this);
+    requestAnimationFrame(this.boundLoop);
+  }
+
+  #loop(timestamp) {
+    if (timestamp - this.lastTime >= 50) {
+      this.lastTime = timestamp;
+
+      this.#calculatePropagation();
+    }
+
+    requestAnimationFrame(this.boundLoop.bind(this));
   }
 
   #createDataStructure() {
