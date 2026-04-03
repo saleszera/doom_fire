@@ -1,5 +1,11 @@
 class Fire {
+  // Flat array representing the fire grid. Each index maps to a pixel (column + width * row),
+  // holding an intensity value from 0 (cold/dark) to 36 (white-hot).
   static pixelArray = [];
+
+  // 37 RGB colors ordered from near-black to white, passing through red and orange.
+  // Index 0 is the coldest (almost black), index 36 is the hottest (white).
+  // Each pixel's intensity is used as a direct index into this palette.
   static colorPalette = [
     { r: 7, g: 7, b: 7 },
     { r: 31, g: 7, b: 7 },
@@ -39,12 +45,22 @@ class Fire {
     { r: 239, g: 239, b: 199 },
     { r: 255, g: 255, b: 255 },
   ];
+  // When true, renders pixel indices and intensity values instead of colors — useful for inspecting propagation.
   static debug = false;
+
+  // How many canvas pixels wide and tall each fire "cell" is drawn.
+  // Increase for a chunkier look, decrease for finer detail.
   static pixelSize = 4;
 
+  // Timestamp (ms) of the last simulation step, used to throttle updates to ~20fps regardless of display refresh rate.
   #lastTime = 0;
+
+  // Pre-bound reference to #loop, cached so the same function object is passed to
+  // every requestAnimationFrame call instead of allocating a new one each frame.
   #boundLoop;
 
+  // Reads width and height from the canvas data attributes (data-width, data-height),
+  // falling back to 40×40 if not set. Pre-computes the flat RGBA palette and sets up the canvas.
   constructor() {
     this.canvas = document.querySelector("#fireCanvas");
 
@@ -57,6 +73,7 @@ class Fire {
     this.#buildCanvas();
   }
 
+  // Entry point. Initializes the pixel array, ignites the bottom row, and kicks off the animation loop.
   start() {
     this.#createDataStructure();
     this.#applyIntensity();
@@ -69,6 +86,8 @@ class Fire {
 
   // Private methods
 
+  // Sets the canvas pixel dimensions based on fire grid size and pixelSize,
+  // gets the 2D context, and allocates the ImageData buffer reused every frame.
   #buildCanvas() {
     this.canvas = document.querySelector("#fireCanvas");
     this.canvas.width = this.width * Fire.pixelSize;
@@ -80,6 +99,8 @@ class Fire {
     );
   }
 
+  // Called by requestAnimationFrame on every display frame (~60fps).
+  // Throttles the simulation to run at most once every 50ms to control fire speed.
   #loop(timestamp) {
     if (timestamp - this.#lastTime >= 50) {
       this.#lastTime = timestamp;
@@ -90,12 +111,15 @@ class Fire {
     requestAnimationFrame(this.#boundLoop);
   }
 
+  // Fills the flat pixel array with zeros (intensity 0 = no fire / darkest color).
+  // Must run before #applyIntensity so the bottom row override takes effect cleanly.
   #createDataStructure() {
     for (let pixel = 0; pixel < this.numberOfPixels; pixel++) {
       Fire.pixelArray[pixel] = 0;
     }
   }
 
+  // Runs one full simulation step: updates every pixel's intensity, then renders the result.
   #calculatePropagation() {
     for (let column = 0; column < this.width; column++) {
       for (let row = 0; row < this.height; row++) {
@@ -108,6 +132,10 @@ class Fire {
     this.#render();
   }
 
+  // Propagates fire upward for a single pixel.
+  // Reads the intensity from the pixel directly below, reduces it slightly,
+  // then writes the new value to a randomly shifted horizontal position —
+  // this shift is what gives the fire its flickering, wind-blown look.
   #updateIntensityPerPixel(currentPixelIndex) {
     const belowPixelIndex = currentPixelIndex + this.width;
 
@@ -129,11 +157,16 @@ class Fire {
     Fire.pixelArray[indexToUpdate] = newFireIntensity;
   }
 
+  // Returns a random horizontal shift tied to how much the intensity decreased.
+  // A larger decrease produces a wider possible drift, spreading the flame sideways.
+  // Example: decreaseIntensity=2 → offset is one of [-2, 0, +2]
   #setOffset(decreaseIntensity) {
     const offsets = [decreaseIntensity, -decreaseIntensity, 0];
     return offsets[Math.floor(Math.random() * offsets.length)];
   }
 
+  // Sets every pixel in the bottom row to maximum intensity (36 = white-hot).
+  // This is the fire's heat source — propagation spreads it upward each frame.
   #applyIntensity() {
     for (let column = 0; column <= this.width; column++) {
       const pixelIndex = this.width * (this.height - 1) + column;
@@ -142,6 +175,10 @@ class Fire {
     }
   }
 
+  // Converts the pixel intensity array into visible pixels on the canvas.
+  // Writes raw RGBA bytes directly into a pre-allocated ImageData buffer,
+  // mapping each fire pixel to a pixelSize×pixelSize block, then uploads
+  // the entire buffer to the canvas in one call via putImageData.
   #render() {
     const data = this.imageData.data;
 
